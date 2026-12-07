@@ -1,4 +1,3 @@
 .zed
 .env
-
-c.out
+coverage.txt

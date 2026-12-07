@@ -1,6 +1,7 @@
 BINARY        := application
 MODEL_DIR     := ./src/domain/model
 GENERATED_DIR := ./src/infra/persistence/generated
+COVERAGE_FILE := coverage.txt
 
 .DEFAULT_GOAL := help
 .PHONY: help all clean gen build test test-integration
@@ -10,6 +11,7 @@ help: ## Show available targets
 
 clean: ## Remove the binary and the GORM generated code
 	rm -f $(BINARY)
+	rm -f $(COVERAGE_FILE)
 	rm -rf $(GENERATED_DIR)
 
 gen: ## Generate GORM field helpers with gorm-cli
@@ -28,9 +30,9 @@ swag:
 	swag init --pd --ot=json
 
 test:
-	go-acc --covermode=set -o coverage.txt ./...
+	go-acc --covermode=set -o $(COVERAGE_FILE) ./...
 	grep -v -E "main.go|_mock.go" coverage.txt > filtered_coverage.txt
-	mv filtered_coverage.txt coverage.txt
+	mv filtered_coverage.txt $(COVERAGE_FILE)
 
 cover:
 	go tool cover -html coverage.txt
