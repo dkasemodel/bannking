@@ -1,0 +1,28 @@
+package web
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/dkasemodel/account/src/infra/shared/logging"
+	"github.com/dkasemodel/account/src/infra/shared/model"
+)
+
+const (
+	ContentTypeHeader = "Content-Type"
+	ContentTypeJSON   = "application/json"
+)
+
+func WriteJsonResponse(resp http.ResponseWriter, statusCode int, body any) {
+	resp.Header().Set(ContentTypeHeader, ContentTypeJSON)
+	resp.WriteHeader(statusCode)
+	json.NewEncoder(resp).Encode(body)
+}
+
+func WriteErrorResponse(resp http.ResponseWriter, statusCode int, err error) {
+	resp.Header().Set(ContentTypeHeader, ContentTypeJSON)
+	resp.WriteHeader(statusCode)
+	if encErr := json.NewEncoder(resp).Encode(model.ResponseError{Error: err.Error()}); encErr != nil {
+		logging.Error("%v", encErr)
+	}
+}

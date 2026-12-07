@@ -34,6 +34,18 @@ func (c *AccountController) Routes() chi.Router {
 	return router
 }
 
+// create godoc
+//
+//	@Summary		Create an account
+//	@Description	Creates an account for a CPF (11 digits) or CNPJ (14 characters, alphanumeric format included). The document number may be masked; it is normalized before validation.
+//	@Tags			accounts
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		model.CreateAccountRequest	true	"Account to create"
+//	@Success		201		{object}	model.Account
+//	@Failure		400		{string}	string	"Invalid body, invalid document number or document number already registered (plain text)"
+//	@Failure		500		{string}	string	"Unexpected error (plain text)"
+//	@Router			/accounts [post]
 func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateAccountRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil || data.DocNumber == "" {
@@ -54,6 +66,18 @@ func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) 
 	json.NewEncoder(resp).Encode(account)
 }
 
+// get godoc
+//
+//	@Summary		Get an account
+//	@Description	Returns the account with the given ID.
+//	@Tags			accounts
+//	@Produce		json
+//	@Param			id	path		integer	true	"Account ID"	minimum(1)
+//	@Success		200	{object}	model.Account
+//	@Success		204	"Account not found"
+//	@Failure		400	{string}	string	"Invalid account ID (plain text)"
+//	@Failure		500	{string}	string	"Unexpected error (plain text)"
+//	@Router			/accounts/{id} [get]
 func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 	accountIdParam := chi.URLParam(req, "id")
 	// bitSize 0 parses to the platform's uint size, so the conversion below cannot overflow.

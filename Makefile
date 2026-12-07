@@ -18,13 +18,25 @@ gen: ## Generate GORM field helpers with gorm-cli
 build: ## Build the application binary
 	go build -o $(BINARY) .
 
-test: ## Run all unit tests
-	go test ./... -coverpkg=./... -coverprofile=c.out && go tool cover -func=c.out | tail -1
-
 test-integration: ## Run integration tests (needs the docker-compose Postgres running)
 	go test -tags integration -count=1 -v ./...
 
 update-modules:
 	go mod tidy
+
+swag:
+	swag init --pd --ot=json
+
+test:
+	go-acc --covermode=set -o coverage.txt ./...
+	grep -v -E "main.go|_mock.go" coverage.txt > filtered_coverage.txt
+	mv filtered_coverage.txt coverage.txt
+
+cover:
+	go tool cover -html coverage.txt
+
+install-dependencies:
+	go install github.com/ory/go-acc@latest
+	go install github.com/swaggo/swag/cmd/swag@latest
 
 all: clean gen build ## Clean, regenerate GORM code and build

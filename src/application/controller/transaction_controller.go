@@ -8,6 +8,7 @@ import (
 	"github.com/dkasemodel/account/src/domain/model"
 	"github.com/dkasemodel/account/src/domain/usecase"
 	"github.com/dkasemodel/account/src/infra/shared/logging"
+	"github.com/dkasemodel/account/src/infra/shared/web"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -32,6 +33,19 @@ func (c *TransactionController) Routes() chi.Router {
 	return router
 }
 
+// create godoc
+//
+//	@Summary		Create a transaction
+//	@Description	Posts a transaction against an account. Send a positive amount: it is stored negative for debit operation types and positive for credit ones. Debits are rejected when the account balance is not enough.
+//	@Tags			transactions
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		model.CreateTransactionRequest	true	"Transaction to create"
+//	@Success		201		{object}	model.Transaction
+//	@Failure		400		{object}	object{message=string}	"Account or operation type not found (an unparseable body returns plain text)"
+//	@Failure		422		{object}	object{message=string}	"Not enough credit for the debit"
+//	@Failure		500		{object}	object{message=string}	"Unexpected error"
+//	@Router			/transactions [post]
 func (c *TransactionController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateTransactionRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
@@ -41,17 +55,14 @@ func (c *TransactionController) create(resp http.ResponseWriter, req *http.Reque
 	transaction, err := c.usecase.Create(req.Context(), &data)
 	if err != nil {
 		if errors.Is(err, usecase.ErrAccountNotFound) || errors.Is(err, usecase.ErrOperationTypeNotFound) {
-			http.Error(resp, err.Error(), http.StatusBadRequest)
+			web.WriteErrorResponse(resp, http.StatusBadRequest, err)
 			return
 		} else if errors.Is(err, usecase.ErrNotEnoughCredit) {
-			http.Error(resp, err.Error(), http.StatusUnprocessableEntity)
-			return
+			web.WriteErrorResponse(resp, http.StatusUnprocessableEntity, err)
 		} else {
-			http.Error(resp, err.Error(), http.StatusInternalServerError)
+			web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 			return
 		}
 	}
-	resp.Header().Set("Content-Type", "application/json")
-	resp.WriteHeader(http.StatusCreated)
-	json.NewEncoder(resp).Encode(transaction)
+	web.WriteJsonResponse(resp, http.StatusCreated, transaction)
 }
