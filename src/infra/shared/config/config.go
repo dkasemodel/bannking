@@ -75,16 +75,6 @@ func convertBoolEnv(env *bool, envName string) error {
 	return nil
 }
 
-func convertIntEnv(env *int, envName string) error {
-	if envString := os.Getenv(envName); envString != "" {
-		var err error
-		if *env, err = strconv.Atoi(envString); err != nil {
-			return fmt.Errorf(error_integer_parse, envName, envString, err)
-		}
-	}
-	return nil
-}
-
 func convertIntEnvWithDefault(env *int, envName string, fallback int) error {
 	envString := getEnvWithDefault(envName, fallback)
 	var err error

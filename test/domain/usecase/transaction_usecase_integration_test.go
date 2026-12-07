@@ -3,7 +3,7 @@
 // Integration tests that need a running PostgreSQL (see
 // development-environment/docker-compose.yaml). Run them with:
 //
-//	go test -tags integration -count=1 ./src/domain/usecase/
+//	go test -tags integration -count=1 ./test/domain/usecase/
 //
 // The connection defaults to the docker-compose values and can be changed with
 // the DB_HOST, DB_PORT, DB_USER and DB_PASSWORD environment variables. The

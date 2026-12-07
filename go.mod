@@ -3,6 +3,7 @@ module github.com/dkasemodel/account
 go 1.26.10
 
 require (
+	github.com/DATA-DOG/go-sqlmock v1.5.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/joho/godotenv v1.5.1
 	github.com/shopspring/decimal v1.6.0

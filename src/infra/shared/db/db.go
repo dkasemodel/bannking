@@ -16,12 +16,18 @@ const DSN_URL_CONNECTION string = "host=%s port=%d user=%s password=%s dbname=%s
 // Initialize opens the PostgreSQL connection with the values from config,
 // migrates the schema of the domain models and seeds the default data.
 func Initialize() (*gorm.DB, error) {
+	return InitializeWith(postgres.Open(dsn()))
+}
+
+// InitializeWith opens the connection through dialector, migrates the schema
+// and seeds the default data. Tests pass a dialector backed by a mocked connection.
+func InitializeWith(dialector gorm.Dialector) (*gorm.DB, error) {
 	logLevel := gormlogger.Warn
 	if config.DEBUG {
 		logLevel = gormlogger.Info // logs every SQL statement
 	}
 
-	db, err := gorm.Open(postgres.Open(dsn()), &gorm.Config{
+	db, err := gorm.Open(dialector, &gorm.Config{
 		Logger: gormlogger.Default.LogMode(logLevel),
 	})
 	if err != nil {

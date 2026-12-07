@@ -19,7 +19,7 @@ build: ## Build the application binary
 	go build -o $(BINARY) .
 
 test: ## Run all unit tests
-	go test ./...
+	go test ./... -coverpkg=./... -coverprofile=c.out && go tool cover -func=c.out | tail -1
 
 test-integration: ## Run integration tests (needs the docker-compose Postgres running)
 	go test -tags integration -count=1 -v ./...
@@ -28,5 +28,3 @@ update-modules:
 	go mod tidy
 
 all: clean gen build ## Clean, regenerate GORM code and build
-
-.DEFAULT_GOAL := all
