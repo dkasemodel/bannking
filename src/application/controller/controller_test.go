@@ -125,6 +125,7 @@ func TestAccountControllerGet(t *testing.T) {
 func TestTransactionControllerCreate(t *testing.T) {
 	credit := &model.OperationType{Description: "Credit Voucher", Type: model.OperationKindCredit}
 	debit := &model.OperationType{Description: "Withdrawal", Type: model.OperationKindDebit}
+	debit.ID = 4
 	account := &model.Account{DocNumber: "52998224725"}
 	account.ID = 1
 	validBody := `{"account_id":1,"operation_type_id":3,"amount":30}`
@@ -155,7 +156,7 @@ func TestTransactionControllerCreate(t *testing.T) {
 			http.StatusInternalServerError, "boom"},
 		{"created", validBody,
 			&stub.OperationTypeRepository{OperationType: debit}, &stub.AccountRepository{Account: account}, &stub.TransactionRepository{Balance: decimal.NewFromInt(50)},
-			http.StatusCreated, `"Amount":"-30"`},
+			http.StatusCreated, `{"transaction_id":7,"account_id":1,"operation_type_id":4,"amount":"-30"}`},
 	}
 
 	for _, tt := range tests {

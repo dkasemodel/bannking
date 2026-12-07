@@ -13,6 +13,9 @@ import (
 // CreatedAccountID is the id AccountRepository.Create assigns.
 const CreatedAccountID = 42
 
+// CreatedTransactionID is the id TransactionRepository.Create assigns.
+const CreatedTransactionID = 7
+
 // AccountRepository implements repository.AccountRepository with fixed results.
 type AccountRepository struct {
 	Account   *model.Account
@@ -79,6 +82,7 @@ func (s *TransactionRepository) Create(_ context.Context, transaction *model.Tra
 	if s.CreateErr != nil {
 		return s.CreateErr
 	}
+	transaction.ID = CreatedTransactionID
 	s.Created = transaction
 	return nil
 }

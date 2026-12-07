@@ -41,7 +41,7 @@ func (c *TransactionController) Routes() chi.Router {
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		model.CreateTransactionRequest	true	"Transaction to create"
-//	@Success		201		{object}	model.Transaction
+//	@Success		201		{object}	model.ResponseTransaction
 //	@Failure		400		{object}	object{message=string}	"Account or operation type not found (an unparseable body returns plain text)"
 //	@Failure		422		{object}	object{message=string}	"Not enough credit for the debit"
 //	@Failure		500		{object}	object{message=string}	"Unexpected error"
@@ -59,10 +59,18 @@ func (c *TransactionController) create(resp http.ResponseWriter, req *http.Reque
 			return
 		} else if errors.Is(err, usecase.ErrNotEnoughCredit) {
 			web.WriteErrorResponse(resp, http.StatusUnprocessableEntity, err)
+			return
 		} else {
 			web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 			return
 		}
 	}
-	web.WriteJsonResponse(resp, http.StatusCreated, transaction, "")
+	// The relations are read instead of AccountId/OperationTypeId: they are the
+	// source GORM copies the foreign keys from on create.
+	web.WriteJsonResponse(resp, http.StatusCreated, model.ResponseTransaction{
+		ID:              transaction.ID,
+		AccountId:       transaction.Account.ID,
+		OperationTypeId: transaction.OperationType.ID,
+		Amount:          transaction.Amount,
+	}, "")
 }

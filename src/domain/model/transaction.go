@@ -31,3 +31,10 @@ type CreateTransactionRequest struct {
 	OperationTypeId uint64          `json:"operation_type_id" validate:"required"`
 	Amount          decimal.Decimal `json:"amount" validate:"required"`
 }
+
+type ResponseTransaction struct {
+	ID              uint            `json:"transaction_id"`
+	AccountId       uint            `json:"account_id"`
+	OperationTypeId uint            `json:"operation_type_id"`
+	Amount          decimal.Decimal `json:"amount"`
+}

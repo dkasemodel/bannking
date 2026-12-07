@@ -149,7 +149,7 @@
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/model.Transaction"
+                            "$ref": "#/definitions/model.ResponseTransaction"
                         }
                     },
                     "400": {
@@ -190,39 +190,6 @@
         }
     },
     "definitions": {
-        "gorm.DeletedAt": {
-            "type": "object",
-            "properties": {
-                "time": {
-                    "type": "string"
-                },
-                "valid": {
-                    "description": "Valid is true if Time is not NULL",
-                    "type": "boolean"
-                }
-            }
-        },
-        "model.Account": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "deletedAt": {
-                    "$ref": "#/definitions/gorm.DeletedAt"
-                },
-                "docNumber": {
-                    "description": "Partial unique index: only accounts that are not soft-deleted must have\na unique document number, so a deleted account's number can be reused.",
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "updatedAt": {
-                    "type": "string"
-                }
-            }
-        },
         "model.CreateAccountRequest": {
             "type": "object",
             "required": [
@@ -253,45 +220,6 @@
                 }
             }
         },
-        "model.OperationKind": {
-            "type": "string",
-            "enum": [
-                "credit",
-                "debit"
-            ],
-            "x-enum-varnames": [
-                "OperationKindCredit",
-                "OperationKindDebit"
-            ]
-        },
-        "model.OperationType": {
-            "type": "object",
-            "properties": {
-                "createdAt": {
-                    "type": "string"
-                },
-                "deletedAt": {
-                    "$ref": "#/definitions/gorm.DeletedAt"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "type": {
-                    "description": "The CHECK constraint enforces the enum values in the database too.",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/model.OperationKind"
-                        }
-                    ]
-                },
-                "updatedAt": {
-                    "type": "string"
-                }
-            }
-        },
         "model.ResponseAccount": {
             "type": "object",
             "properties": {
@@ -303,42 +231,20 @@
                 }
             }
         },
-        "model.Transaction": {
+        "model.ResponseTransaction": {
             "type": "object",
             "properties": {
-                "account": {
-                    "description": "Belongs-to relation: AutoMigrate creates a foreign key from account_id to\naccounts.id. RESTRICT blocks deleting an account that still has\ntransactions. It is a pointer so a transaction created without loading\nit (nil) is not serialized as an empty account.",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/model.Account"
-                        }
-                    ]
-                },
-                "accountId": {
+                "account_id": {
                     "type": "integer"
                 },
                 "amount": {
                     "type": "number"
                 },
-                "createdAt": {
-                    "type": "string"
-                },
-                "deletedAt": {
-                    "$ref": "#/definitions/gorm.DeletedAt"
-                },
-                "id": {
+                "operation_type_id": {
                     "type": "integer"
                 },
-                "operationType": {
-                    "description": "Belongs-to relation: AutoMigrate creates a foreign key from operation_type_id\nto operation_types.id. RESTRICT blocks deleting an operation type that\ntransactions still use. It is a pointer so a transaction created without\nloading it (nil) is not serialized as an empty operation type.",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/model.OperationType"
-                        }
-                    ]
-                },
-                "updatedAt": {
-                    "type": "string"
+                "transaction_id": {
+                    "type": "integer"
                 }
             }
         }
