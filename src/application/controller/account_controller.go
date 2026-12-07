@@ -9,8 +9,11 @@ import (
 	"github.com/dkasemodel/account/src/domain/model"
 	"github.com/dkasemodel/account/src/domain/usecase"
 	"github.com/dkasemodel/account/src/infra/shared/logging"
+	"github.com/dkasemodel/account/src/infra/shared/web"
 	"github.com/go-chi/chi/v5"
 )
+
+var errInvalidAccountId = errors.New("invalid account id")
 
 type IAccountController interface {
 	Routes() chi.Router
@@ -43,27 +46,25 @@ func (c *AccountController) Routes() chi.Router {
 //	@Produce		json
 //	@Param			request	body		model.CreateAccountRequest	true	"Account to create"
 //	@Success		201		{object}	model.Account
-//	@Failure		400		{string}	string	"Invalid body, invalid document number or document number already registered (plain text)"
-//	@Failure		500		{string}	string	"Unexpected error (plain text)"
+//	@Failure		400		{object}	object{message=string}	"Invalid body, invalid document number or document number already registered"
+//	@Failure		500		{object}	object{message=string}	"Unexpected error"
 //	@Router			/accounts [post]
 func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateAccountRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil || data.DocNumber == "" {
-		http.Error(resp, "invalid document number", http.StatusBadRequest)
+		web.WriteErrorResponse(resp, http.StatusBadRequest, usecase.ErrInvalidDocNumber)
 		return
 	}
 	account, err := c.usecase.Create(req.Context(), &data)
 	if errors.Is(err, usecase.ErrInvalidDocNumber) || errors.Is(err, usecase.ErrDocNumberAlreadyExists) {
-		http.Error(resp, err.Error(), http.StatusBadRequest)
+		web.WriteErrorResponse(resp, http.StatusBadRequest, err)
 		return
 	}
 	if err != nil {
-		http.Error(resp, err.Error(), http.StatusInternalServerError)
+		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
-	resp.Header().Set("Content-Type", "application/json")
-	resp.WriteHeader(http.StatusCreated)
-	json.NewEncoder(resp).Encode(account)
+	web.WriteJsonResponse(resp, http.StatusCreated, account)
 }
 
 // get godoc
@@ -75,15 +76,15 @@ func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) 
 //	@Param			id	path		integer	true	"Account ID"	minimum(1)
 //	@Success		200	{object}	model.Account
 //	@Success		204	"Account not found"
-//	@Failure		400	{string}	string	"Invalid account ID (plain text)"
-//	@Failure		500	{string}	string	"Unexpected error (plain text)"
+//	@Failure		400	{object}	object{message=string}	"Invalid account ID"
+//	@Failure		500	{object}	object{message=string}	"Unexpected error"
 //	@Router			/accounts/{id} [get]
 func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 	accountIdParam := chi.URLParam(req, "id")
 	// bitSize 0 parses to the platform's uint size, so the conversion below cannot overflow.
 	accountId, err := strconv.ParseUint(accountIdParam, 10, 0)
 	if err != nil {
-		http.Error(resp, "invalid account id", http.StatusBadRequest)
+		web.WriteErrorResponse(resp, http.StatusBadRequest, errInvalidAccountId)
 		return
 	}
 	account, err := c.usecase.GetById(req.Context(), uint(accountId))
@@ -92,9 +93,8 @@ func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 			resp.WriteHeader(http.StatusNoContent)
 			return
 		}
-		http.Error(resp, err.Error(), http.StatusInternalServerError)
+		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
-	resp.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(resp).Encode(account)
+	web.WriteJsonResponse(resp, http.StatusOK, account)
 }

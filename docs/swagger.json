@@ -36,15 +36,25 @@
                         }
                     },
                     "400": {
-                        "description": "Invalid body, invalid document number or document number already registered (plain text)",
+                        "description": "Invalid body, invalid document number or document number already registered",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     },
                     "500": {
-                        "description": "Unexpected error (plain text)",
+                        "description": "Unexpected error",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     }
                 }
@@ -81,15 +91,25 @@
                         "description": "Account not found"
                     },
                     "400": {
-                        "description": "Invalid account ID (plain text)",
+                        "description": "Invalid account ID",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     },
                     "500": {
-                        "description": "Unexpected error (plain text)",
+                        "description": "Unexpected error",
                         "schema": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     }
                 }
