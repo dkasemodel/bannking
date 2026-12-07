@@ -12,3 +12,8 @@ type Account struct {
 type CreateAccountRequest struct {
 	DocNumber string `json:"document_number" validate:"required"`
 }
+
+type ResponseAccount struct {
+	ID        uint   `json:"account_id"`
+	DocNumber string `json:"document_number"`
+}

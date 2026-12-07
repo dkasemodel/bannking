@@ -42,11 +42,12 @@ func TestWriteJsonResponse(t *testing.T) {
 		name       string
 		statusCode int
 		body       any
+		location   string
 		wantBody   string
 	}{
-		{name: "struct", statusCode: http.StatusCreated, body: struct {
+		{name: "struct with location", statusCode: http.StatusCreated, body: struct {
 			ID int `json:"id"`
-		}{ID: 1}, wantBody: `{"id":1}`},
+		}{ID: 1}, location: "/accounts/1", wantBody: `{"id":1}`},
 		{name: "map", statusCode: http.StatusOK, body: map[string]string{"a": "b"}, wantBody: `{"a":"b"}`},
 		{name: "nil body", statusCode: http.StatusOK, body: nil, wantBody: `null`},
 	}
@@ -55,13 +56,16 @@ func TestWriteJsonResponse(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			rec := httptest.NewRecorder()
 
-			web.WriteJsonResponse(rec, tt.statusCode, tt.body)
+			web.WriteJsonResponse(rec, tt.statusCode, tt.body, tt.location)
 
 			if rec.Code != tt.statusCode {
 				t.Errorf("status = %d, want %d", rec.Code, tt.statusCode)
 			}
 			if got := rec.Header().Get(web.ContentTypeHeader); got != web.ContentTypeJSON {
 				t.Errorf("Content-Type = %q, want %q", got, web.ContentTypeJSON)
+			}
+			if got := rec.Header().Get(web.LocationHeader); got != tt.location {
+				t.Errorf("Location = %q, want %q", got, tt.location)
 			}
 			if got := strings.TrimSpace(rec.Body.String()); got != tt.wantBody {
 				t.Errorf("body = %s, want %s", got, tt.wantBody)

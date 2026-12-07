@@ -3,6 +3,7 @@ package controller
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -45,7 +46,8 @@ func (c *AccountController) Routes() chi.Router {
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		model.CreateAccountRequest	true	"Account to create"
-//	@Success		201		{object}	model.Account
+//	@Success		201		{object}	model.ResponseAccount
+//	@Header			201		{string}	Location	"URI of the created account"
 //	@Failure		400		{object}	object{message=string}	"Invalid body, invalid document number or document number already registered"
 //	@Failure		500		{object}	object{message=string}	"Unexpected error"
 //	@Router			/accounts [post]
@@ -64,7 +66,7 @@ func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) 
 		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
-	web.WriteJsonResponse(resp, http.StatusCreated, account)
+	web.WriteJsonResponse(resp, http.StatusCreated, model.ResponseAccount{ID: account.ID, DocNumber: account.DocNumber}, fmt.Sprintf("/accounts/%d", account.ID))
 }
 
 // get godoc
@@ -96,5 +98,5 @@ func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
-	web.WriteJsonResponse(resp, http.StatusOK, account)
+	web.WriteJsonResponse(resp, http.StatusOK, account, "")
 }

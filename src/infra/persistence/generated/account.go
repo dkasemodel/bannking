@@ -26,3 +26,11 @@ var CreateAccountRequest = struct {
 }{
 	DocNumber: field.String{}.WithColumn("doc_number"),
 }
+
+var ResponseAccount = struct {
+	ID        field.Number[uint]
+	DocNumber field.String
+}{
+	ID:        field.Number[uint]{}.WithColumn("id"),
+	DocNumber: field.String{}.WithColumn("doc_number"),
+}

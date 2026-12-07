@@ -32,7 +32,13 @@
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/model.Account"
+                            "$ref": "#/definitions/model.ResponseAccount"
+                        },
+                        "headers": {
+                            "Location": {
+                                "type": "string",
+                                "description": "URI of the created account"
+                            }
                         }
                     },
                     "400": {
@@ -282,6 +288,17 @@
                     ]
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "model.ResponseAccount": {
+            "type": "object",
+            "properties": {
+                "account_id": {
+                    "type": "integer"
+                },
+                "document_number": {
                     "type": "string"
                 }
             }

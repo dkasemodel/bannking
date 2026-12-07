@@ -64,5 +64,5 @@ func (c *TransactionController) create(resp http.ResponseWriter, req *http.Reque
 			return
 		}
 	}
-	web.WriteJsonResponse(resp, http.StatusCreated, transaction)
+	web.WriteJsonResponse(resp, http.StatusCreated, transaction, "")
 }

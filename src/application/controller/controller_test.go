@@ -3,6 +3,7 @@ package controller_test
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -49,7 +50,7 @@ func TestAccountControllerCreate(t *testing.T) {
 		{"invalid document", `{"document_number":"123"}`, &stub.AccountRepository{}, http.StatusBadRequest, usecase.ErrInvalidDocNumber.Error()},
 		{"duplicated document", `{"document_number":"52998224725"}`, &stub.AccountRepository{Exists: true}, http.StatusBadRequest, usecase.ErrDocNumberAlreadyExists.Error()},
 		{"unexpected error", `{"document_number":"52998224725"}`, &stub.AccountRepository{ExistsErr: errDB}, http.StatusInternalServerError, "boom"},
-		{"created", `{"document_number":"529.982.247-25"}`, &stub.AccountRepository{}, http.StatusCreated, `"DocNumber":"52998224725"`},
+		{"created", `{"document_number":"529.982.247-25"}`, &stub.AccountRepository{}, http.StatusCreated, `"document_number":"52998224725"`},
 	}
 
 	for _, tt := range tests {
@@ -66,11 +67,16 @@ func TestAccountControllerCreate(t *testing.T) {
 				if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
 					t.Errorf("Content-Type = %q, want application/json", ct)
 				}
+				if loc, want := rec.Header().Get("Location"), fmt.Sprintf("/accounts/%d", stub.CreatedAccountID); loc != want {
+					t.Errorf("Location = %q, want %q", loc, want)
+				}
 				if tt.repo.Created == nil {
 					t.Errorf("account was not stored")
 				}
 			} else if tt.repo.Created != nil {
 				t.Errorf("account stored on a failed request")
+			} else if loc := rec.Header().Get("Location"); loc != "" {
+				t.Errorf("Location = %q on a failed request, want none", loc)
 			}
 		})
 	}
