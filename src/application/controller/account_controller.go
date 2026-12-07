@@ -76,7 +76,7 @@ func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) 
 //	@Tags			accounts
 //	@Produce		json
 //	@Param			id	path		integer	true	"Account ID"	minimum(1)
-//	@Success		200	{object}	model.Account
+//	@Success		200	{object}	model.ResponseAccount
 //	@Success		204	"Account not found"
 //	@Failure		400	{object}	object{message=string}	"Invalid account ID"
 //	@Failure		500	{object}	object{message=string}	"Unexpected error"
@@ -98,5 +98,5 @@ func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
-	web.WriteJsonResponse(resp, http.StatusOK, account, "")
+	web.WriteJsonResponse(resp, http.StatusOK, model.ResponseAccount{ID: account.ID, DocNumber: account.DocNumber}, "")
 }

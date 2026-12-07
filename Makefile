@@ -41,4 +41,4 @@ install-dependencies:
 	go install github.com/ory/go-acc@latest
 	go install github.com/swaggo/swag/cmd/swag@latest
 
-all: clean gen build ## Clean, regenerate GORM code and build
+all: clean gen build swag ## Clean, regenerate GORM code build ans swag

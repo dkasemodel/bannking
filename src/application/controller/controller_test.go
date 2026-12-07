@@ -97,7 +97,7 @@ func TestAccountControllerGet(t *testing.T) {
 		{"negative id", "/-1", &stub.AccountRepository{}, http.StatusBadRequest, "invalid account id"},
 		{"not found", "/5", &stub.AccountRepository{FindErr: repository.ErrNotFound}, http.StatusNoContent, ""},
 		{"unexpected error", "/5", &stub.AccountRepository{FindErr: errDB}, http.StatusInternalServerError, "boom"},
-		{"found", "/5", &stub.AccountRepository{Account: found}, http.StatusOK, `"DocNumber":"52998224725"`},
+		{"found", "/5", &stub.AccountRepository{Account: found}, http.StatusOK, `{"account_id":5,"document_number":"52998224725"}`},
 	}
 
 	for _, tt := range tests {
