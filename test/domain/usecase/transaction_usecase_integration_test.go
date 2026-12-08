@@ -1,22 +1,19 @@
 //go:build integration
 
-// Integration tests that need a running PostgreSQL (see
-// development-environment/docker-compose.yaml). Run them with:
+// Integration tests against a real PostgreSQL. TestMain starts a throwaway
+// container through testcontainers-go (integration_env_integration_test.go),
+// so only a Docker daemon is needed. Run them with:
 //
 //	go test -tags integration -count=1 ./test/domain/usecase/
 //
-// The connection defaults to the docker-compose values and can be changed with
-// the DB_HOST, DB_PORT, DB_USER and DB_PASSWORD environment variables. The
-// test drops and recreates its own database (integrationDBName) on every run,
-// so it never touches the application database.
+// Each test drops and recreates its own database (integrationDBName) inside
+// that container, so tests start from the application's schema and seed.
 package usecase_test
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"strconv"
 	"sync"
 	"testing"
 
@@ -25,7 +22,6 @@ import (
 	"github.com/dkasemodel/account/src/infra/persistence"
 	"github.com/dkasemodel/account/src/infra/shared/config"
 	"github.com/dkasemodel/account/src/infra/shared/db"
-	"github.com/dkasemodel/account/src/infra/shared/logging"
 	"github.com/shopspring/decimal"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -40,28 +36,18 @@ const (
 	operationCreditVoucher = 4
 )
 
-// setupIntegrationDB recreates integrationDBName and opens it through
-// db.Initialize, so the schema and seed are the application's own.
+// setupIntegrationDB recreates integrationDBName in the container started by
+// TestMain and opens it through db.Initialize, so the schema and seed are the
+// application's own.
 func setupIntegrationDB(t *testing.T) *gorm.DB {
 	t.Helper()
-
-	config.DB_HOST = envOr("DB_HOST", "localhost")
-	config.DB_USER = envOr("DB_USER", "postgres")
-	config.DB_PASSWORD = envOr("DB_PASSWORD", "postgres")
-	port, err := strconv.Atoi(envOr("DB_PORT", "5432"))
-	if err != nil {
-		t.Fatalf("invalid DB_PORT: %v", err)
-	}
-	config.DB_PORT = port
-	config.DB_SSL = false
-	logging.Initialize()
 
 	admin, err := gorm.Open(postgres.Open(fmt.Sprintf(
 		"host=%s port=%d user=%s password=%s dbname=postgres sslmode=disable",
 		config.DB_HOST, config.DB_PORT, config.DB_USER, config.DB_PASSWORD,
 	)), &gorm.Config{Logger: gormlogger.Default.LogMode(gormlogger.Silent)})
 	if err != nil {
-		t.Skipf("PostgreSQL not reachable on %s:%d: %v", config.DB_HOST, config.DB_PORT, err)
+		t.Fatalf("connecting to the PostgreSQL container on %s:%d: %v", config.DB_HOST, config.DB_PORT, err)
 	}
 	if err := admin.Exec("DROP DATABASE IF EXISTS " + integrationDBName + " WITH (FORCE)").Error; err != nil {
 		t.Fatalf("dropping test database: %v", err)
@@ -154,13 +140,6 @@ func TestTransactionUsecaseCreate_ConcurrentWithdrawalsDoNotOverdraw(t *testing.
 	if want := decimal.RequireFromString("10"); !balance.Equal(want) {
 		t.Errorf("final balance = %s, want %s", balance, want)
 	}
-}
-
-func envOr(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return fallback
 }
 
 func closeDB(t *testing.T, database *gorm.DB) {

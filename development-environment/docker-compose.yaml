@@ -7,6 +7,31 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=banking
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d banking"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      - dev
+
+  application:
+    build:
+      context: ..            # repo root, where the Dockerfile and binary are
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DEBUG=true
+      - DB_HOST=postgres     # the service name, NOT localhost
+      - DB_PORT=5432         # the port inside the container, not the host mapping
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=banking
+      - DB_SSL=false
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - dev
 

@@ -18,9 +18,10 @@ gen: ## Generate GORM field helpers with gorm-cli
 	gorm gen -i $(MODEL_DIR) -o $(GENERATED_DIR)
 
 build: ## Build the application binary
-	go build -o $(BINARY) .
+	# go build -o $(BINARY) .
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -ldflags="-w -s" -o $(BINARY)
 
-test-integration: ## Run integration tests (needs the docker-compose Postgres running)
+test-integration: ## Run integration tests (needs Docker: starts a throwaway Postgres container)
 	go test -tags integration -count=1 -v ./...
 
 update-modules:
