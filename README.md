@@ -1,4 +1,4 @@
-# account
+# banking
 
 A small banking service written in Go. It exposes a REST API to create accounts and post transactions against them, keeps money values exact with `shopspring/decimal`, and blocks debits that would overdraw an account.
 
