@@ -9,11 +9,12 @@ A small Go banking service (tech case, spec in `Tech Case.pdf`): REST API to cre
 ## Commands
 
 ```bash
-make help                  # list documented targets (default goal); swag, cover, update-modules, install-dependencies have no `##` help text so they are not listed
+make help                  # list documented targets (default goal); test, cover, swag, build-image, update-modules, install-dependencies have no `##` help text so they are not listed
 make all                   # clean + gen + build + swag
 make install-dependencies  # go install go-acc and swag (needed by `make test` and `make swag`)
 make gen                   # regenerate GORM field helpers into src/infra/persistence/generated (needs the `gorm` CLI on PATH)
-make build                 # go build -o application .
+make build                 # static linux/amd64 binary ./application for the Docker image (not runnable on macOS; use `go build -o application .` for a native one)
+make build-image           # docker buildx build for linux/amd64 + linux/arm64, tagged banking:0.1 and banking:latest (same as ./run, without running it)
 make test                  # unit tests via go-acc -> coverage.txt (main.go and *_mock.go filtered out); `make cover` opens the HTML report
 make test-integration      # go test -tags integration -count=1 -v ./...  (needs Docker; testcontainers starts Postgres)
 make swag                  # regenerate docs/swagger.json from the swaggo annotations on the controller handlers
@@ -25,14 +26,21 @@ go test -tags integration -count=1 ./test/domain/usecase/ -run <TestName>
 # Coverage of the production code (-coverpkg also counts cross-package coverage)
 go test ./... -coverpkg=.,./src/... -coverprofile=coverage.txt && go tool cover -func=coverage.txt | tail -1
 
-# Local Postgres (postgres:16-alpine, db "banking", postgres/postgres on :5432)
-make -C development-environment up | down | restart | logs | ps
+# Local environment (docker compose in development-environment/)
+make -C development-environment up-postgres   # only Postgres (postgres:16-alpine, db "banking", postgres/postgres on :5432)
+make -C development-environment up            # Postgres + the `application` container (copies the prebuilt binary: run `make build` first)
+make -C development-environment down | clean | restart | logs | ps   # clean and restart (= down clean up) also remove the locally built image
 
 # Run the API on :8080
 go run .
+
+# Build (make all + multi-arch docker buildx) and run the API as the `banking` container on :8080
+cp .env_run_example .env_run && ./run --env-file .env_run
 ```
 
 Config comes from env vars, auto-loaded from `.env` via `godotenv/autoload` (copy `.env_example`): `DEBUG`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `DB_TIME_ZONE` (default `America/Sao_Paulo`). `DEBUG=true` turns on debug logs and logs every SQL statement.
+
+The container started by `./run` does not read `.env`: it gets its config only through `--env-file`. `.env_run_example` is the template for that file (`DB_HOST=host.docker.internal`, so the container reaches the development Postgres published on the host; credentials and database match it). The script passes `--add-host=host.docker.internal:host-gateway`, so that host name also resolves on Linux. The script does not start Postgres, and `DEBUG` defaults to `false` unless the env file sets it. It runs `docker run --name banking` without `--rm`, so a second run fails until the old container is removed (`docker rm banking`).
 
 ## Architecture
 

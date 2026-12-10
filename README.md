@@ -46,18 +46,14 @@ The container does not read the `.env` file in the repository. Pass the configur
 # 1. Start PostgreSQL
 make -C development-environment up-postgres
 
-# 2. Write an env file for the container (KEY=VALUE per line, see .env_example)
-cat > .env_run <<'EOF'
-DB_HOST=host.docker.internal
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=banking
-EOF
+# 2. Create the env file for the container from the example
+cp .env_run_example .env_run
 
 # 3. Build and run the API on :8080
 ./run --env-file .env_run
 ```
+
+`.env_run_example` is a ready-to-use env file for the container: it points `DB_HOST` at `host.docker.internal` and uses the credentials and database of the development Postgres (`postgres`/`postgres`, `banking` on `:5432`). Edit `.env_run` to change them, or add any other variable from [Configuration](#configuration), such as `DEBUG=true`. The format is the one `docker run --env-file` expects: one `KEY=VALUE` per line, no quotes and no `export`.
 
 | Option                 | Description                                                                                     |
 |------------------------|-------------------------------------------------------------------------------------------------|
