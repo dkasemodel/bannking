@@ -30,6 +30,49 @@ go run .
 
 On startup the service creates the schema with `AutoMigrate` and seeds the operation types, so no manual migration step is needed.
 
+### Running with the `run` script
+
+The `run` script at the repository root builds and runs the service as a container in one step:
+
+1. `make all`: cleans, regenerates the GORM field helpers, builds the `linux/amd64` binary and regenerates `docs/swagger.json`.
+2. `docker buildx build`: builds the image for `linux/amd64` and `linux/arm64`, tagged `banking:0.1` and `banking:latest`.
+3. `docker run`: starts `banking:latest` in the foreground on port `8080`.
+
+Requirements: the Docker CLI with the `buildx` plugin, plus everything `make all` needs (Go, the `gorm` CLI and `swag` on `PATH`; `make install-dependencies` installs `swag`). The database is not started by the script, so start PostgreSQL first.
+
+The container does not read the `.env` file in the repository. Pass the configuration with `--env-file`. Inside the container `localhost` is the container itself, so point `DB_HOST` at the host, where the development Postgres publishes `:5432`:
+
+```bash
+# 1. Start PostgreSQL
+make -C development-environment up-postgres
+
+# 2. Write an env file for the container (KEY=VALUE per line, see .env_example)
+cat > .env_run <<'EOF'
+DB_HOST=host.docker.internal
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=banking
+EOF
+
+# 3. Build and run the API on :8080
+./run --env-file .env_run
+```
+
+| Option                 | Description                                                                                     |
+|------------------------|-------------------------------------------------------------------------------------------------|
+| `-e`, `--env-file FILE` | Passes the variables in `FILE` to the container. `DEBUG` defaults to `false` unless `FILE` sets it |
+| `-h`, `--help`         | Shows the usage and exits                                                                       |
+
+| Exit code | Meaning                                                   |
+|-----------|-----------------------------------------------------------|
+| `0`       | Success                                                   |
+| `10`      | `docker` is not installed or not on `PATH`                |
+| `11`      | The `docker buildx` plugin is not available               |
+| `12`      | Invalid argument                                          |
+| `13`      | The env file does not exist or is not readable            |
+| other     | Comes from the failing `make` or `docker` command         |
+
 ### Running everything in Docker
 
 `development-environment/docker-compose.yaml` also defines an `application` service that runs the API next to Postgres. Its image copies a prebuilt `application` binary, so build it first:
