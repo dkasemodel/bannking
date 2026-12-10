@@ -94,7 +94,7 @@ make all
 
 docker buildx build --platform linux/amd64,linux/arm64 -t banking:0.1 -t banking:latest .
 
-docker run -p 8080:8080 --platform linux/amd64 \
+docker run --name banking -p 8080:8080 --platform linux/amd64 \
   "${run_env_args[@]}" \
    --add-host=host.docker.internal:host-gateway \
   banking:latest

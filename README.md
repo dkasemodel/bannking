@@ -36,7 +36,7 @@ The `run` script at the repository root builds and runs the service as a contain
 
 1. `make all`: cleans, regenerates the GORM field helpers, builds the `linux/amd64` binary and regenerates `docs/swagger.json`.
 2. `docker buildx build`: builds the image for `linux/amd64` and `linux/arm64`, tagged `banking:0.1` and `banking:latest`.
-3. `docker run`: starts `banking:latest` in the foreground on port `8080`.
+3. `docker run`: starts `banking:latest` as a container named `banking`, in the foreground on port `8080`.
 
 Requirements: the Docker CLI with the `buildx` plugin, plus everything `make all` needs (Go, the `gorm` CLI and `swag` on `PATH`; `make install-dependencies` installs `swag`). The database is not started by the script, so start PostgreSQL first.
 
