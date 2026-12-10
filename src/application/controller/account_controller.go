@@ -54,15 +54,18 @@ func (c *AccountController) Routes() chi.Router {
 func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateAccountRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil || data.DocNumber == "" {
+		logging.Error("invalid request body: %v", err)
 		web.WriteErrorResponse(resp, http.StatusBadRequest, usecase.ErrInvalidDocNumber)
 		return
 	}
 	account, err := c.usecase.Create(req.Context(), &data)
 	if errors.Is(err, usecase.ErrInvalidDocNumber) || errors.Is(err, usecase.ErrDocNumberAlreadyExists) {
+		logging.Warn("create account: %v", err)
 		web.WriteErrorResponse(resp, http.StatusBadRequest, err)
 		return
 	}
 	if err != nil {
+		logging.Error("error creating account: %v", err)
 		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}
@@ -86,15 +89,18 @@ func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 	// bitSize 0 parses to the platform's uint size, so the conversion below cannot overflow.
 	accountId, err := strconv.ParseUint(accountIdParam, 10, 0)
 	if err != nil {
+		logging.Warn("invalid account_id: %v", err)
 		web.WriteErrorResponse(resp, http.StatusBadRequest, errInvalidAccountId)
 		return
 	}
 	account, err := c.usecase.GetById(req.Context(), uint(accountId))
 	if err != nil {
 		if errors.Is(err, usecase.ErrAccountNotFound) {
+			logging.Warn("account not found for id: %d", accountId)
 			resp.WriteHeader(http.StatusNoContent)
 			return
 		}
+		logging.Error("error getting account %d: %v", accountId, err)
 		web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 		return
 	}

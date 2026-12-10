@@ -42,4 +42,7 @@ install-dependencies:
 	go install github.com/ory/go-acc@latest
 	go install github.com/swaggo/swag/cmd/swag@latest
 
+build-image:
+	docker buildx build --platform linux/amd64,linux/arm64 -t banking:0.1 -t banking:latest .
+
 all: clean gen build swag ## Clean, regenerate GORM code build ans swag

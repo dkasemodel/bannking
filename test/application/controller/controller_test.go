@@ -128,7 +128,7 @@ func TestTransactionControllerCreate(t *testing.T) {
 	debit.ID = 4
 	account := &model.Account{DocNumber: "52998224725"}
 	account.ID = 1
-	validBody := `{"account_id":1,"operation_type_id":3,"amount":30}`
+	validBody := `{"account_id":1,"operation_type_id":3,"amount":30.25}`
 
 	tests := []struct {
 		name            string
@@ -156,7 +156,7 @@ func TestTransactionControllerCreate(t *testing.T) {
 			http.StatusInternalServerError, "boom"},
 		{"created", validBody,
 			&stub.OperationTypeRepository{OperationType: debit}, &stub.AccountRepository{Account: account}, &stub.TransactionRepository{Balance: decimal.NewFromInt(50)},
-			http.StatusCreated, `{"transaction_id":7,"account_id":1,"operation_type_id":4,"amount":"-30"}`},
+			http.StatusCreated, `{"transaction_id":7,"account_id":1,"operation_type_id":4,"amount":-30.25}`},
 	}
 
 	for _, tt := range tests {

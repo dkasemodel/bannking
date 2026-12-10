@@ -27,14 +27,14 @@ type Transaction struct {
 }
 
 type CreateTransactionRequest struct {
-	AccountId       uint64          `json:"account_id" validate:"required"`
-	OperationTypeId uint64          `json:"operation_type_id" validate:"required"`
-	Amount          decimal.Decimal `json:"amount" validate:"required"`
+	AccountId       uint64  `json:"account_id" validate:"required"`
+	OperationTypeId uint64  `json:"operation_type_id" validate:"required"`
+	Amount          float64 `json:"amount" validate:"required"`
 }
 
 type ResponseTransaction struct {
-	ID              uint            `json:"transaction_id"`
-	AccountId       uint            `json:"account_id"`
-	OperationTypeId uint            `json:"operation_type_id"`
-	Amount          decimal.Decimal `json:"amount"`
+	ID              uint    `json:"transaction_id"`
+	AccountId       uint    `json:"account_id"`
+	OperationTypeId uint    `json:"operation_type_id"`
+	Amount          float64 `json:"amount"`
 }

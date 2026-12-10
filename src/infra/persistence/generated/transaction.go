@@ -34,21 +34,21 @@ var Transaction = struct {
 var CreateTransactionRequest = struct {
 	AccountId       field.Number[uint64]
 	OperationTypeId field.Number[uint64]
-	Amount          field.Field[decimal.Decimal]
+	Amount          field.Number[float64]
 }{
 	AccountId:       field.Number[uint64]{}.WithColumn("account_id"),
 	OperationTypeId: field.Number[uint64]{}.WithColumn("operation_type_id"),
-	Amount:          field.Field[decimal.Decimal]{}.WithColumn("amount"),
+	Amount:          field.Number[float64]{}.WithColumn("amount"),
 }
 
 var ResponseTransaction = struct {
 	ID              field.Number[uint]
 	AccountId       field.Number[uint]
 	OperationTypeId field.Number[uint]
-	Amount          field.Field[decimal.Decimal]
+	Amount          field.Number[float64]
 }{
 	ID:              field.Number[uint]{}.WithColumn("id"),
 	AccountId:       field.Number[uint]{}.WithColumn("account_id"),
 	OperationTypeId: field.Number[uint]{}.WithColumn("operation_type_id"),
-	Amount:          field.Field[decimal.Decimal]{}.WithColumn("amount"),
+	Amount:          field.Number[float64]{}.WithColumn("amount"),
 }

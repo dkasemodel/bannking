@@ -1,0 +1,100 @@
+#!/bin/bash
+
+set -euo pipefail
+
+readonly EXIT_DOCKER_MISSING=10
+readonly EXIT_BUILDX_MISSING=11
+readonly EXIT_INVALID_ARGUMENT=12
+readonly EXIT_ENV_FILE_NOT_READABLE=13
+
+usage() {
+  cat <<EOF
+Usage: $(basename "$0") [-e|--env-file FILE] [-h|--help]
+
+Builds the application (make all), builds the multi-platform Docker image
+(linux/amd64, linux/arm64) tagged banking:0.1 and banking:latest, then runs
+it on port 8080.
+
+Requirements:
+  docker          Docker CLI on PATH
+  docker buildx   Docker buildx plugin
+
+Options:
+  -e, --env-file FILE  Pass the environment variables in FILE (KEY=VALUE per
+                       line, see .env_example) to the application container.
+                       DEBUG defaults to false unless FILE sets it.
+  -h, --help           Show this help and exit
+
+Exit codes:
+  0   Success
+  ${EXIT_DOCKER_MISSING}  'docker' is not installed or not on PATH
+  ${EXIT_BUILDX_MISSING}  'docker buildx' plugin is not available
+  ${EXIT_INVALID_ARGUMENT}  Invalid argument
+  ${EXIT_ENV_FILE_NOT_READABLE}  Env file does not exist or is not readable
+  Any other non-zero code comes from the failing make or docker command.
+EOF
+}
+
+invalid_argument() {
+  echo "error: $1" >&2
+  usage >&2
+  exit "$EXIT_INVALID_ARGUMENT"
+}
+
+env_file=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -e|--env-file)
+      [[ $# -ge 2 && -n "$2" ]] || invalid_argument "option '$1' requires a FILE argument"
+      env_file="$2"
+      shift 2
+      ;;
+    --env-file=*)
+      env_file="${1#*=}"
+      [[ -n "$env_file" ]] || invalid_argument "option '--env-file' requires a FILE argument"
+      shift
+      ;;
+    *)
+      invalid_argument "invalid argument '$1'"
+      ;;
+  esac
+done
+
+if [[ -n "$env_file" && ! ( -f "$env_file" && -r "$env_file" ) ]]; then
+  echo "error: env file '$env_file' does not exist or is not readable" >&2
+  exit "$EXIT_ENV_FILE_NOT_READABLE"
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+  echo "error: 'docker' is not installed or not on PATH" >&2
+  exit "$EXIT_DOCKER_MISSING"
+fi
+
+if ! docker buildx version >/dev/null 2>&1; then
+  echo "error: 'docker buildx' is not available; install the buildx plugin" >&2
+  exit "$EXIT_BUILDX_MISSING"
+fi
+
+# docker gives -e precedence over --env-file, so only default DEBUG when the
+# env file does not set it.
+run_env_args=()
+if [[ -n "$env_file" ]]; then
+  run_env_args+=(--env-file "$env_file")
+fi
+if [[ -z "$env_file" ]] || ! grep -Eq '^[[:space:]]*DEBUG=' "$env_file"; then
+  run_env_args+=(-e DEBUG=false)
+fi
+
+make all
+
+docker buildx build --platform linux/amd64,linux/arm64 -t banking:0.1 -t banking:latest .
+
+docker run -p 8080:8080 --platform linux/amd64 \
+  "${run_env_args[@]}" \
+   --add-host=host.docker.internal:host-gateway \
+  banking:latest

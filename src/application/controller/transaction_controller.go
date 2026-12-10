@@ -49,18 +49,22 @@ func (c *TransactionController) Routes() chi.Router {
 func (c *TransactionController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateTransactionRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
-		http.Error(resp, "invalid body", http.StatusBadRequest)
+		logging.Warn("invalid create transaction request: %v", err)
+		web.WriteErrorResponse(resp, http.StatusBadRequest, err)
 		return
 	}
 	transaction, err := c.usecase.Create(req.Context(), &data)
 	if err != nil {
 		if errors.Is(err, usecase.ErrAccountNotFound) || errors.Is(err, usecase.ErrOperationTypeNotFound) {
+			logging.Warn("not found: %s", err.Error())
 			web.WriteErrorResponse(resp, http.StatusBadRequest, err)
 			return
 		} else if errors.Is(err, usecase.ErrNotEnoughCredit) {
+			logging.Warn("not enough credit: %v", err)
 			web.WriteErrorResponse(resp, http.StatusUnprocessableEntity, err)
 			return
 		} else {
+			logging.Error("error creating transaction: %v", err)
 			web.WriteErrorResponse(resp, http.StatusInternalServerError, err)
 			return
 		}
@@ -71,6 +75,6 @@ func (c *TransactionController) create(resp http.ResponseWriter, req *http.Reque
 		ID:              transaction.ID,
 		AccountId:       transaction.Account.ID,
 		OperationTypeId: transaction.OperationType.ID,
-		Amount:          transaction.Amount,
+		Amount:          float64(transaction.Amount.InexactFloat64()),
 	}, "")
 }

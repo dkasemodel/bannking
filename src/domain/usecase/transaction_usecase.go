@@ -41,7 +41,8 @@ func (uc *TransactionUsecase) Create(ctx context.Context, data *model.CreateTran
 	if err != nil {
 		return nil, err
 	}
-	amount, err := uc.formatAmount(operationType.Type, &data.Amount)
+	requested := decimal.NewFromFloat(data.Amount)
+	amount, err := uc.formatAmount(operationType.Type, &requested)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +57,7 @@ func (uc *TransactionUsecase) Create(ctx context.Context, data *model.CreateTran
 			return err
 		}
 		if operationType.Type == model.OperationKindDebit {
-			if err := uc.checkCredit(ctx, account.ID, data.Amount); err != nil {
+			if err := uc.checkCredit(ctx, account.ID, requested); err != nil {
 				return err
 			}
 		}

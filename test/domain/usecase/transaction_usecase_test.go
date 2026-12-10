@@ -21,7 +21,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 
 	tests := []struct {
 		name            string
-		amount          string
+		amount          float64
 		operationRepo   *stub.OperationTypeRepository
 		accountRepo     *stub.AccountRepository
 		transactionRepo *stub.TransactionRepository
@@ -32,7 +32,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 	}{
 		{
 			name:            "operation type lookup fails",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{Err: errDB},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{},
@@ -40,7 +40,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "operation type not found",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{},
@@ -48,7 +48,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "operation type with unknown kind",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: invalid},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{},
@@ -56,7 +56,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "account not found",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: credit},
 			accountRepo:     &stub.AccountRepository{FindErr: repository.ErrNotFound},
 			transactionRepo: &stub.TransactionRepository{},
@@ -65,7 +65,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "debit balance lookup fails",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: debit},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{BalanceErr: errDB},
@@ -75,7 +75,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "debit above balance",
-			amount:          "100.01",
+			amount:          100.01,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: debit},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{Balance: decimal.RequireFromString("100")},
@@ -85,7 +85,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "debit equal to balance is stored negative",
-			amount:          "100",
+			amount:          100,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: debit},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{Balance: decimal.RequireFromString("100")},
@@ -95,7 +95,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "credit is stored positive without reading the balance",
-			amount:          "55.5",
+			amount:          55.5,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: credit},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{},
@@ -104,7 +104,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 		},
 		{
 			name:            "insert fails",
-			amount:          "10",
+			amount:          10,
 			operationRepo:   &stub.OperationTypeRepository{OperationType: credit},
 			accountRepo:     &stub.AccountRepository{Account: account},
 			transactionRepo: &stub.TransactionRepository{CreateErr: errDB},
@@ -126,7 +126,7 @@ func TestTransactionUsecaseCreate(t *testing.T) {
 			got, err := uc.Create(context.Background(), &model.CreateTransactionRequest{
 				AccountId:       10,
 				OperationTypeId: 3,
-				Amount:          decimal.RequireFromString(tt.amount),
+				Amount:          tt.amount,
 			})
 
 			if !errors.Is(err, tt.wantErr) {

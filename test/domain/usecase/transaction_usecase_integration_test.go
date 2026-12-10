@@ -82,17 +82,21 @@ func TestTransactionUsecaseCreate_ConcurrentWithdrawalsDoNotOverdraw(t *testing.
 	if err != nil {
 		t.Fatalf("creating account: %v", err)
 	}
+	accout, err := accountUsecase.GetById(ctx, uint(acount.Id))
+	if err != nil {
+		t.Fatal("getting account: %v", err)
+	}
 	if _, err := transactionUsecase.Create(ctx, &model.CreateTransactionRequest{
 		AccountId:       uint64(account.ID),
 		OperationTypeId: operationCreditVoucher,
-		Amount:          decimal.RequireFromString("100"),
+		Amount:          100,
 	}); err != nil {
 		t.Fatalf("crediting account: %v", err)
 	}
 
 	// 10 withdrawals of 30 against a balance of 100: only 3 fit.
 	const withdrawals = 10
-	withdrawAmount := decimal.RequireFromString("30")
+	const withdrawAmount = 30
 
 	var (
 		wg        sync.WaitGroup

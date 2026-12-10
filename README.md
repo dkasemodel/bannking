@@ -110,7 +110,7 @@ curl -i -X POST localhost:8080/transactions \
 ```
 
 ```json
-{"transaction_id": 1, "account_id": 1, "operation_type_id": 4, "amount": "123.45"}
+{"transaction_id": 1, "account_id": 1, "operation_type_id": 4, "amount": 123.45}
 ```
 
 | Status | When                                                                  |
