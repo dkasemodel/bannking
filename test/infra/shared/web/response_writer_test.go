@@ -81,8 +81,8 @@ func TestWriteErrorResponse(t *testing.T) {
 		err        error
 		wantBody   string
 	}{
-		{name: "not found", statusCode: http.StatusNotFound, err: errors.New("account not found"), wantBody: `{"message":"account not found"}`},
-		{name: "bad request", statusCode: http.StatusBadRequest, err: errors.New(`invalid "doc"`), wantBody: `{"message":"invalid \"doc\""}`},
+		{name: "not found", statusCode: http.StatusNotFound, err: errors.New("account not found"), wantBody: `{"error":"account not found"}`},
+		{name: "bad request", statusCode: http.StatusBadRequest, err: errors.New(`invalid "doc"`), wantBody: `{"error":"invalid \"doc\""}`},
 	}
 
 	for _, tt := range tests {

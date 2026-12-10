@@ -35,7 +35,7 @@ func TestResponseErrorJSON(t *testing.T) {
 		t.Fatalf("Marshal() error = %v", err)
 	}
 
-	if want := `{"message":"invalid document"}`; string(body) != want {
+	if want := `{"error":"invalid document"}`; string(body) != want {
 		t.Errorf("JSON = %s, want %s", body, want)
 	}
 }

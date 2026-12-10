@@ -82,9 +82,8 @@ func TestTransactionUsecaseCreate_ConcurrentWithdrawalsDoNotOverdraw(t *testing.
 	if err != nil {
 		t.Fatalf("creating account: %v", err)
 	}
-	accout, err := accountUsecase.GetById(ctx, uint(acount.Id))
-	if err != nil {
-		t.Fatal("getting account: %v", err)
+	if _, err := accountUsecase.GetById(ctx, account.ID); err != nil {
+		t.Fatalf("getting account: %v", err)
 	}
 	if _, err := transactionUsecase.Create(ctx, &model.CreateTransactionRequest{
 		AccountId:       uint64(account.ID),

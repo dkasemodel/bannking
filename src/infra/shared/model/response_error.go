@@ -1,7 +1,7 @@
 package model
 
 type ResponseError struct {
-	Error string `json:"message"`
+	Error string `json:"error"`
 }
 
 func NewResponseError(message *string) *ResponseError {

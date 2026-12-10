@@ -60,7 +60,7 @@ Settings come from environment variables. A `.env` file in the working directory
 
 ## API
 
-The service listens on port `8080`. Errors are returned as `{"message": "..."}`. The OpenAPI description generated from the handler annotations is in [`docs/swagger.json`](docs/swagger.json) (it is a file only; no route serves it).
+The service listens on port `8080`. Errors are returned as `{"error": "..."}`. The OpenAPI description generated from the handler annotations is in [`docs/swagger.json`](docs/swagger.json) (it is a file only; no route serves it).
 
 ### `POST /accounts`
 
@@ -116,7 +116,7 @@ curl -i -X POST localhost:8080/transactions \
 | Status | When                                                                  |
 |--------|-----------------------------------------------------------------------|
 | 201    | Created                                                               |
-| 400    | Account or operation type not found; an unparseable body returns plain text |
+| 400    | Invalid body, account not found, or operation type not found          |
 | 422    | Debit larger than the account balance                                 |
 | 500    | Unexpected error                                                      |
 

@@ -42,7 +42,7 @@ Layered / clean-architecture layout under `src/`, wired by hand in `src/applicat
 - `domain/repository` — repository interfaces, `ErrNotFound`, and the `Transactor` interface. Not-found is not uniform: `AccountRepository.FindByID*` return `ErrNotFound`, while `OperationTypeRepository.GetById` returns `nil, nil` and the usecase turns that into `ErrOperationTypeNotFound`.
 - `domain/usecase` — business rules and domain errors (`ErrAccountNotFound`, `ErrNotEnoughCredit`, …). Controllers map these errors to HTTP status codes with `errors.Is`, so a new domain error usually needs a matching branch in the controller.
 - `application/controller` — chi handlers; each controller exposes `Routes()`. Handlers carry swaggo annotations (`@Summary`, `@Router`, …): update them and rerun `make swag` when an endpoint changes. `docs/swagger.json` is only a generated file; no route serves it. `GET /accounts/{id}` answers 204 (not 404) for a missing account.
-- `infra/shared/web` — `WriteJsonResponse` / `WriteErrorResponse`, which handlers use to write responses. Errors go out as `{"message": "..."}` (`infra/shared/model.ResponseError`). One exception: an unparseable body on `POST /transactions` gets a plain-text `http.Error` (the swagger annotation documents this).
+- `infra/shared/web` — `WriteJsonResponse` / `WriteErrorResponse`, which handlers use to write responses. Errors go out as `{"error": "..."}` (`infra/shared/model.ResponseError`).
 - `infra/persistence` — GORM implementations of the repositories. `generated/` is gorm-cli output (committed, `DO NOT EDIT`): rerun `make gen` after changing a model.
 - `infra/shared` — `config` (package-level vars filled from env), `db` (connect, `AutoMigrate`, seed), `logging`.
 

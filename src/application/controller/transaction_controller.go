@@ -42,15 +42,15 @@ func (c *TransactionController) Routes() chi.Router {
 //	@Produce		json
 //	@Param			request	body		model.CreateTransactionRequest	true	"Transaction to create"
 //	@Success		201		{object}	model.ResponseTransaction
-//	@Failure		400		{object}	object{message=string}	"Account or operation type not found (an unparseable body returns plain text)"
-//	@Failure		422		{object}	object{message=string}	"Not enough credit for the debit"
-//	@Failure		500		{object}	object{message=string}	"Unexpected error"
+//	@Failure		400		{object}	object{error=string}	"Invalid body, account not found or operation type not found"
+//	@Failure		422		{object}	object{error=string}	"Not enough credit for the debit"
+//	@Failure		500		{object}	object{error=string}	"Unexpected error"
 //	@Router			/transactions [post]
 func (c *TransactionController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateTransactionRequest
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
 		logging.Warn("invalid create transaction request: %v", err)
-		web.WriteErrorResponse(resp, http.StatusBadRequest, err)
+		web.WriteErrorResponse(resp, http.StatusBadRequest, errors.New("invalid body"))
 		return
 	}
 	transaction, err := c.usecase.Create(req.Context(), &data)

@@ -48,8 +48,8 @@ func (c *AccountController) Routes() chi.Router {
 //	@Param			request	body		model.CreateAccountRequest	true	"Account to create"
 //	@Success		201		{object}	model.ResponseAccount
 //	@Header			201		{string}	Location	"URI of the created account"
-//	@Failure		400		{object}	object{message=string}	"Invalid body, invalid document number or document number already registered"
-//	@Failure		500		{object}	object{message=string}	"Unexpected error"
+//	@Failure		400		{object}	object{error=string}	"Invalid body, invalid document number or document number already registered"
+//	@Failure		500		{object}	object{error=string}	"Unexpected error"
 //	@Router			/accounts [post]
 func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) {
 	var data model.CreateAccountRequest
@@ -81,8 +81,8 @@ func (c *AccountController) create(resp http.ResponseWriter, req *http.Request) 
 //	@Param			id	path		integer	true	"Account ID"	minimum(1)
 //	@Success		200	{object}	model.ResponseAccount
 //	@Success		204	"Account not found"
-//	@Failure		400	{object}	object{message=string}	"Invalid account ID"
-//	@Failure		500	{object}	object{message=string}	"Unexpected error"
+//	@Failure		400	{object}	object{error=string}	"Invalid account ID"
+//	@Failure		500	{object}	object{error=string}	"Unexpected error"
 //	@Router			/accounts/{id} [get]
 func (c *AccountController) get(resp http.ResponseWriter, req *http.Request) {
 	accountIdParam := chi.URLParam(req, "id")
